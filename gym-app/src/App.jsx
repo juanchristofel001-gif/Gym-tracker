@@ -39,8 +39,8 @@ const WORKOUT_LIBRARY = {
     id: "lower1", title: "LOWER 1", subtitle: "Kaki (Quad & Glute) + Kardio", emoji: "🦵", color: "#88b4a0",
     exercises: {
       minimum: { label: "Minimum", totalSets: "6 Set + 15m", items: ["Leg Press (2x10)", "Leg Curl (2x10)", "Hip Thrust Machine (2x10)", "Incline Walk 15 Menit"] },
-      optimal: { label: "Optimal", totalSets: "16 Set + 20m", items: ["Leg Press (4x8)", "Goblet Squat (3x10)", "Leg Curl - berat (3x8-10)", "Hip Thrust Machine (3x10)", "Calf Raise (3x15)", "Incline Walk 20 Menit"] },
-      maximum: { label: "Maximum", totalSets: "19 Set + 30m", items: ["Leg Press (4x8)", "Goblet Squat (3x10)", "Leg Curl - berat (3x8-10)", "Hip Thrust Machine (3x10)", "Calf Raise (3x15)", "Seated Hip Abductor (3x15)", "Incline Walk 30 Menit"] },
+      optimal: { label: "Optimal", totalSets: "16 Set + 20m", items: ["Leg Press (4x8)", "Pendulum Squat (3x10)", "Leg Curl - berat (3x8-10)", "Hip Thrust Machine (3x10)", "Calf Raise (3x15)", "Incline Walk 20 Menit"] },
+      maximum: { label: "Maximum", totalSets: "19 Set + 30m", items: ["Leg Press (4x8)", "Pendulum Squat (3x10)", "Leg Curl - berat (3x8-10)", "Hip Thrust Machine (3x10)", "Calf Raise (3x15)", "Seated Hip Abductor (3x15)", "Incline Walk 30 Menit"] },
     },
   },
   upper1: {
@@ -54,9 +54,9 @@ const WORKOUT_LIBRARY = {
   lower2: {
     id: "lower2", title: "LOWER 2", subtitle: "Kaki (Hamstring & Core) + Kardio", emoji: "🦿", color: "#5fa8d3",
     exercises: {
-      minimum: { label: "Minimum", totalSets: "6 Set + 15m", items: ["Leg Press - kaki rendah & rapat (2x10)", "Leg Curl (2x12)", "Leg Extension (2x12)", "Incline Walk 15 Menit"] },
-      optimal: { label: "Optimal", totalSets: "16 Set + 20m", items: ["Leg Press - kaki rendah & rapat (4x10)", "Leg Curl - turun 3 detik (3x12-15)", "Leg Extension (3x12)", "Back Extension 45° (3x12)", "Cable Crunch (3x12)", "Incline Walk 20 Menit"] },
-      maximum: { label: "Maximum", totalSets: "19 Set + 30m", items: ["Leg Press - kaki rendah & rapat (4x10)", "Leg Curl - turun 3 detik (3x12-15)", "Leg Extension (3x12)", "Back Extension 45° (3x12)", "Cable Crunch (3x12)", "Seated Calf Raise (3x15)", "Incline Walk 30 Menit"] },
+      minimum: { label: "Minimum", totalSets: "6 Set + 15m", items: ["Pendulum Squat (2x10)", "Leg Curl (2x12)", "Leg Extension (2x12)", "Incline Walk 15 Menit"] },
+      optimal: { label: "Optimal", totalSets: "16 Set + 20m", items: ["Pendulum Squat (4x8)", "Leg Curl - turun 3 detik (3x12-15)", "Leg Extension (3x12)", "Back Extension 45° (3x12)", "Cable Crunch (3x12)", "Incline Walk 20 Menit"] },
+      maximum: { label: "Maximum", totalSets: "19 Set + 30m", items: ["Pendulum Squat (4x8)", "Leg Curl - turun 3 detik (3x12-15)", "Leg Extension (3x12)", "Back Extension 45° (3x12)", "Cable Crunch (3x12)", "Seated Calf Raise (3x15)", "Incline Walk 30 Menit"] },
     },
   },
   upper2: {
