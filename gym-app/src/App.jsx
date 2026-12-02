@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useCallback, useMemo, Component } from "react";
 import { get as idbGet, set as idbSet } from "idb-keyval";
 
-// â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ STORAGE HELPER â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ──────────────── STORAGE HELPER ────────────────
 const storage = {
   async get(key) {
     try {
@@ -20,7 +20,7 @@ const storage = {
   },
 };
 
-// â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ DATA â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ──────────────── DATA ────────────────
 const WEEK_DAYS = [
   { id: 0, day: "Senin", shortDay: "SEN" },
   { id: 1, day: "Selasa", shortDay: "SEL" },
@@ -32,8 +32,43 @@ const WEEK_DAYS = [
 ];
 
 const WORKOUT_LIBRARY = {
+  // ── Upper/Lower machine program (Des 2026) ──
+  // MIN = minggu balik/sibuk (2 set, ±60% beban) · OPT = program normal · MAX = + aksesori & kardio 30m
+  // Aturan: buang napas saat dorong/tarik, sisakan 1–2 rep, tanpa beban maksimal
+  lower1: {
+    id: "lower1", title: "LOWER 1", subtitle: "Kaki (Quad & Glute) + Kardio", emoji: "🦵", color: "#88b4a0",
+    exercises: {
+      minimum: { label: "Minimum", totalSets: "6 Set + 15m", items: ["Leg Press (2x10)", "Seated Leg Curl (2x10)", "Hip Thrust Machine (2x10)", "Incline Walk 15 Menit"] },
+      optimal: { label: "Optimal", totalSets: "16 Set + 20m", items: ["Leg Press (4x8)", "Hack Squat (3x10)", "Seated Leg Curl (3x10)", "Hip Thrust Machine (3x10)", "Calf Raise (3x15)", "Incline Walk 20 Menit"] },
+      maximum: { label: "Maximum", totalSets: "19 Set + 30m", items: ["Leg Press (4x8)", "Hack Squat (3x10)", "Seated Leg Curl (3x10)", "Hip Thrust Machine (3x10)", "Calf Raise (3x15)", "Seated Hip Abductor (3x15)", "Incline Walk 30 Menit"] },
+    },
+  },
+  upper1: {
+    id: "upper1", title: "UPPER 1", subtitle: "Dada, Punggung, Bahu + Kardio", emoji: "💪", color: "#E63946",
+    exercises: {
+      minimum: { label: "Minimum", totalSets: "6 Set + 15m", items: ["Machine Chest Press (2x10)", "Chest-Supported Row (2x10)", "Lat Pulldown (2x10)", "Incline Walk 15 Menit"] },
+      optimal: { label: "Optimal", totalSets: "17 Set + 20m", items: ["Machine Chest Press (4x8)", "Chest-Supported Row (4x10)", "Machine Shoulder Press (3x10)", "Lat Pulldown (3x10)", "Cable Lateral Raise (3x15)", "Incline Walk 20 Menit"] },
+      maximum: { label: "Maximum", totalSets: "20 Set + 30m", items: ["Machine Chest Press (4x8)", "Chest-Supported Row (4x10)", "Machine Shoulder Press (3x10)", "Lat Pulldown (3x10)", "Cable Lateral Raise (3x15)", "Face Pull (3x15)", "Incline Walk 30 Menit"] },
+    },
+  },
+  lower2: {
+    id: "lower2", title: "LOWER 2", subtitle: "Kaki (Hamstring & Core) + Kardio", emoji: "🦿", color: "#5fa8d3",
+    exercises: {
+      minimum: { label: "Minimum", totalSets: "6 Set + 15m", items: ["Hack Squat (2x10)", "Lying Leg Curl (2x12)", "Leg Extension (2x12)", "Incline Walk 15 Menit"] },
+      optimal: { label: "Optimal", totalSets: "16 Set + 20m", items: ["Hack Squat (4x8)", "Lying Leg Curl (3x12)", "Leg Extension (3x12)", "Back Extension 45° (3x12)", "Cable Crunch (3x12)", "Incline Walk 20 Menit"] },
+      maximum: { label: "Maximum", totalSets: "19 Set + 30m", items: ["Hack Squat (4x8)", "Lying Leg Curl (3x12)", "Leg Extension (3x12)", "Back Extension 45° (3x12)", "Cable Crunch (3x12)", "Seated Calf Raise (3x15)", "Incline Walk 30 Menit"] },
+    },
+  },
+  upper2: {
+    id: "upper2", title: "UPPER 2", subtitle: "Dada Atas, Lat, Lengan + Kardio", emoji: "🎯", color: "#9B5DE5",
+    exercises: {
+      minimum: { label: "Minimum", totalSets: "6 Set + 15m", items: ["Incline Machine Press (2x10)", "Close-Grip Lat Pulldown (2x10)", "Seated Cable Row (2x12)", "Incline Walk 15 Menit"] },
+      optimal: { label: "Optimal", totalSets: "18 Set + 20m", items: ["Incline Machine Press (4x8)", "Close-Grip Lat Pulldown (4x10)", "Seated Cable Row (3x12)", "Pec Deck Fly (3x12)", "Cable Curl (2x12)", "Triceps Pushdown (2x12)", "Incline Walk 20 Menit"] },
+      maximum: { label: "Maximum", totalSets: "21 Set + 30m", items: ["Incline Machine Press (4x8)", "Close-Grip Lat Pulldown (4x10)", "Seated Cable Row (3x12)", "Pec Deck Fly (3x12)", "Cable Curl (2x12)", "Triceps Pushdown (2x12)", "Cable Lateral Raise (3x15)", "Incline Walk 30 Menit"] },
+    },
+  },
   pull: {
-    id: "pull", title: "PULL", subtitle: "Punggung & Bisep", emoji: "ðŸ”™", color: "#c9a96e",
+    id: "pull", title: "PULL", subtitle: "Punggung & Bisep", emoji: "🔙", color: "#c9a96e",
     exercises: {
       minimum: { label: "Minimum", totalSets: "9 Set", items: ["Lat Pulldown (3x12)", "Chest-Supported Row (3x12)", "Machine Bicep Curl (3x15)"] },
       optimal: { label: "Optimal", totalSets: "15 Set", items: ["Lat Pulldown (3x12)", "Chest-Supported Row (3x12)", "Seated Cable Row (3x12)", "Face Pulls (3x15)", "Seated DB Hammer Curl (3x12)"] },
@@ -41,7 +76,7 @@ const WORKOUT_LIBRARY = {
     },
   },
   push: {
-    id: "push", title: "PUSH", subtitle: "Dada, Bahu, Trisep", emoji: "ðŸ’ª", color: "#E63946",
+    id: "push", title: "PUSH", subtitle: "Dada, Bahu, Trisep", emoji: "💪", color: "#E63946",
     exercises: {
       minimum: { label: "Minimum", totalSets: "9 Set", items: ["Seated Machine Chest Press (3x12)", "Seated Machine Shoulder Press (3x12)", "Triceps Cable Pushdown (3x15)"] },
       optimal: { label: "Optimal", totalSets: "15 Set", items: ["Machine Chest Press (3x12)", "Incline Machine Press (3x12)", "Pec Deck Fly (3x15)", "Seated Shoulder Press (3x12)", "Triceps Pushdown (3x15)"] },
@@ -49,7 +84,7 @@ const WORKOUT_LIBRARY = {
     },
   },
   legs: {
-    id: "legs", title: "LEGS & LISS", subtitle: "Kaki & Kardio", emoji: "ðŸ¦µ", color: "#88b4a0",
+    id: "legs", title: "LEGS & LISS", subtitle: "Kaki & Kardio", emoji: "🦵", color: "#88b4a0",
     exercises: {
       minimum: { label: "Minimum", totalSets: "6 Set + 15m", items: ["Leg Extension (3x15)", "Seated Leg Curl (3x15)", "Jalan Treadmill 15 Menit"] },
       optimal: { label: "Optimal", totalSets: "9 Set + 30m", items: ["Leg Extension (3x15)", "Seated Leg Curl (3x15)", "Seated Calf Raise (3x20)", "Jalan Treadmill 30 Menit"] },
@@ -57,7 +92,7 @@ const WORKOUT_LIBRARY = {
     },
   },
   upper: {
-    id: "upper", title: "UPPER MIX", subtitle: "Dada, Punggung, Bahu", emoji: "ðŸŽ¯", color: "#9B5DE5",
+    id: "upper", title: "UPPER MIX", subtitle: "Dada, Punggung, Bahu", emoji: "🎯", color: "#9B5DE5",
     exercises: {
       minimum: { label: "Minimum", totalSets: "9 Set", items: ["Lat Pulldown (3x12)", "Machine Chest Press (3x12)", "Seated Lateral Raise - DB ringan (3x15)"] },
       optimal: { label: "Optimal", totalSets: "15 Set", items: ["Lat Pulldown (3x12)", "Chest-Supported Row (3x12)", "Incline Machine Press (3x12)", "Pec Deck Fly (3x15)", "Seated Lateral Raise (3x15)"] },
@@ -65,7 +100,7 @@ const WORKOUT_LIBRARY = {
     },
   },
   fatburn: {
-    id: "fatburn", title: "FAT BURN", subtitle: "LISS Recovery", emoji: "ðŸ”¥", color: "#F77F00",
+    id: "fatburn", title: "FAT BURN", subtitle: "LISS Recovery", emoji: "🔥", color: "#F77F00",
     exercises: {
       minimum: { label: "Minimum", totalSets: "20 Min", items: ["Sepeda Statis Recumbent 20 Menit"] },
       optimal: { label: "Optimal", totalSets: "40 Min", items: ["Jalan Treadmill (Incline 3-5%, 4-5 km/jam) 40 Menit"] },
@@ -73,7 +108,7 @@ const WORKOUT_LIBRARY = {
     },
   },
   rest: {
-    id: "rest", title: "REST DAY", subtitle: "Pemulihan Tubuh", emoji: "ðŸ§˜", color: "#64748b",
+    id: "rest", title: "REST DAY", subtitle: "Pemulihan Tubuh", emoji: "🧘", color: "#64748b",
     exercises: {
       minimum: { label: "Minimum", totalSets: "Rest", items: ["Selesai Istirahat"] },
       optimal: { label: "Optimal", totalSets: "Rest + Stretch", items: ["Selesai Istirahat", "Peregangan Ringan 10 Menit"] },
@@ -83,39 +118,39 @@ const WORKOUT_LIBRARY = {
 };
 
 const TIER_CFG = {
-  minimum: { label: "MIN", border: "#88897a", icon: "âš¡", xp: 2 },
-  optimal: { label: "OPT", border: "#c9a96e", icon: "ðŸš€", xp: 4 },
-  maximum: { label: "MAX", border: "#b08a5e", icon: "ðŸ‘‘", xp: 7 },
+  minimum: { label: "MIN", border: "#88897a", icon: "⚡", xp: 2 },
+  optimal: { label: "OPT", border: "#c9a96e", icon: "🚀", xp: 4 },
+  maximum: { label: "MAX", border: "#b08a5e", icon: "👑", xp: 7 },
 };
 
-// Realistic gym progression: ~3-5 XP/day avg â†’ months per rank, years to top
+// Realistic gym progression: ~3-5 XP/day avg → months per rank, years to top
 const RANKS = [
-  { name: "Couch Potato",    icon: "ðŸ¥”", minXP: 0,      color: "#6b7280" },
-  { name: "First Step",      icon: "ðŸ‘Ÿ", minXP: 30,     color: "#94a3b8" },
-  { name: "Gym Rookie",      icon: "ðŸŒ±", minXP: 80,     color: "#78a55a" },
-  { name: "Iron Initiate",   icon: "âš™ï¸", minXP: 180,    color: "#a8a29e" },
-  { name: "Bronze Grinder",  icon: "ðŸ¥‰", minXP: 350,    color: "#cd7f32" },
-  { name: "Steel Will",      icon: "ðŸ›¡ï¸", minXP: 600,    color: "#71717a" },
-  { name: "Silver Fury",     icon: "ðŸ¥ˆ", minXP: 1000,   color: "#c0c0c0" },
-  { name: "Iron Wolf",       icon: "ðŸº", minXP: 1600,   color: "#8b9dc3" },
-  { name: "Gold Warrior",    icon: "ðŸ¥‡", minXP: 2500,   color: "#ffd700" },
-  { name: "Platinum Beast",  icon: "ðŸ’Ž", minXP: 4000,   color: "#00d4ff" },
-  { name: "Diamond Core",    icon: "ðŸ’ ", minXP: 6000,   color: "#b45fff" },
-  { name: "Obsidian Titan",  icon: "ðŸ—¿", minXP: 9000,   color: "#1e1b4b" },
-  { name: "Phoenix Rising",  icon: "ðŸ”¥", minXP: 13000,  color: "#ef4444" },
-  { name: "Shadow Olympian", icon: "âš¡", minXP: 18000,  color: "#6366f1" },
-  { name: "Crimson Emperor", icon: "ðŸ‘‘", minXP: 25000,  color: "#dc2626" },
-  { name: "Astral Demigod",  icon: "ðŸŒŸ", minXP: 35000,  color: "#f59e0b" },
-  { name: "Void Sovereign",  icon: "ðŸŒ€", minXP: 50000,  color: "#7c3aed" },
-  { name: "Eternal Apex",    icon: "â™¾ï¸", minXP: 75000,  color: "#14b8a6" },
-  { name: "Mythic Legend",   icon: "ðŸ”±", minXP: 110000, color: "#ff4500" },
-  { name: "G.O.A.T.",        icon: "ðŸ", minXP: 160000, color: "#fbbf24" },
+  { name: "Couch Potato",    icon: "🥔", minXP: 0,      color: "#6b7280" },
+  { name: "First Step",      icon: "👟", minXP: 30,     color: "#94a3b8" },
+  { name: "Gym Rookie",      icon: "🌱", minXP: 80,     color: "#78a55a" },
+  { name: "Iron Initiate",   icon: "⚙️", minXP: 180,    color: "#a8a29e" },
+  { name: "Bronze Grinder",  icon: "🥉", minXP: 350,    color: "#cd7f32" },
+  { name: "Steel Will",      icon: "🛡️", minXP: 600,    color: "#71717a" },
+  { name: "Silver Fury",     icon: "🥈", minXP: 1000,   color: "#c0c0c0" },
+  { name: "Iron Wolf",       icon: "🐺", minXP: 1600,   color: "#8b9dc3" },
+  { name: "Gold Warrior",    icon: "🥇", minXP: 2500,   color: "#ffd700" },
+  { name: "Platinum Beast",  icon: "💎", minXP: 4000,   color: "#00d4ff" },
+  { name: "Diamond Core",    icon: "💠", minXP: 6000,   color: "#b45fff" },
+  { name: "Obsidian Titan",  icon: "🗿", minXP: 9000,   color: "#1e1b4b" },
+  { name: "Phoenix Rising",  icon: "🔥", minXP: 13000,  color: "#ef4444" },
+  { name: "Shadow Olympian", icon: "⚡", minXP: 18000,  color: "#6366f1" },
+  { name: "Crimson Emperor", icon: "👑", minXP: 25000,  color: "#dc2626" },
+  { name: "Astral Demigod",  icon: "🌟", minXP: 35000,  color: "#f59e0b" },
+  { name: "Void Sovereign",  icon: "🌀", minXP: 50000,  color: "#7c3aed" },
+  { name: "Eternal Apex",    icon: "♾️", minXP: 75000,  color: "#14b8a6" },
+  { name: "Mythic Legend",   icon: "🔱", minXP: 110000, color: "#ff4500" },
+  { name: "G.O.A.T.",        icon: "🐐", minXP: 160000, color: "#fbbf24" },
 ];
 
 const STORAGE_KEY = "gym-app-v2";
 const today = () => new Date().toISOString().slice(0, 10);
 
-// â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ SPOTIFY PKCE AUTH â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ──────────────── SPOTIFY PKCE AUTH ────────────────
 const SPOTIFY_CLIENT_ID = '34e9165d4b534bb0b13e3b0a78a69563';
 const SPOTIFY_SCOPES = 'user-read-currently-playing user-read-playback-state user-modify-playback-state';
 const getSpotifyRedirect = () => 'https://gym-tracker-pearl-nine.vercel.app/';
@@ -170,35 +205,42 @@ const EXERCISE_LIBRARY = [
   "Dumbbell Press", "Lateral Raise", "Leg Extension", "Leg Curl"
 ];
 
-// â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ ACHIEVEMENTS â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ──────────────── ACHIEVEMENTS ────────────────
 const ACHIEVEMENTS = [
   // Workout milestones
-  { id: "first_blood",   icon: "ðŸ©¸", name: "First Blood",        desc: "Selesaikan workout pertama",     check: s => (s.totalWorkouts || 0) >= 1,   category: "workout" },
-  { id: "getting_warm",  icon: "ðŸŒ¡ï¸", name: "Getting Warm",       desc: "Selesaikan 10 workouts",         check: s => (s.totalWorkouts || 0) >= 10,  category: "workout" },
-  { id: "iron_habit",    icon: "âš’ï¸", name: "Iron Habit",         desc: "Selesaikan 50 workouts",         check: s => (s.totalWorkouts || 0) >= 50,  category: "workout" },
-  { id: "centurion",     icon: "ðŸ›ï¸", name: "Centurion",          desc: "Selesaikan 100 workouts",        check: s => (s.totalWorkouts || 0) >= 100, category: "workout" },
-  { id: "spartan",       icon: "âš”ï¸", name: "Spartan 300",        desc: "Selesaikan 300 workouts",        check: s => (s.totalWorkouts || 0) >= 300, category: "workout" },
-  { id: "titan_grind",   icon: "ðŸ—¿", name: "Titan Grind",        desc: "Selesaikan 1000 workouts",       check: s => (s.totalWorkouts || 0) >= 1000,category: "workout" },
+  { id: "first_blood",   icon: "🩸", name: "First Blood",        desc: "Selesaikan workout pertama",     check: s => (s.totalWorkouts || 0) >= 1,   category: "workout" },
+  { id: "getting_warm",  icon: "🌡️", name: "Getting Warm",       desc: "Selesaikan 10 workouts",         check: s => (s.totalWorkouts || 0) >= 10,  category: "workout" },
+  { id: "iron_habit",    icon: "⚒️", name: "Iron Habit",         desc: "Selesaikan 50 workouts",         check: s => (s.totalWorkouts || 0) >= 50,  category: "workout" },
+  { id: "centurion",     icon: "🏛️", name: "Centurion",          desc: "Selesaikan 100 workouts",        check: s => (s.totalWorkouts || 0) >= 100, category: "workout" },
+  { id: "spartan",       icon: "⚔️", name: "Spartan 300",        desc: "Selesaikan 300 workouts",        check: s => (s.totalWorkouts || 0) >= 300, category: "workout" },
+  { id: "titan_grind",   icon: "🗿", name: "Titan Grind",        desc: "Selesaikan 1000 workouts",       check: s => (s.totalWorkouts || 0) >= 1000,category: "workout" },
   // Streak milestones
-  { id: "on_fire",       icon: "ðŸ”¥", name: "On Fire",            desc: "Streak 3 hari berturut-turut",   check: s => (s.streak || 0) >= 3,          category: "streak" },
-  { id: "iron_week",     icon: "ðŸ“…", name: "Iron Week",          desc: "Streak 7 hari berturut-turut",   check: s => (s.streak || 0) >= 7,          category: "streak" },
-  { id: "unstoppable",   icon: "ðŸš‚", name: "Unstoppable",        desc: "Streak 14 hari berturut-turut",  check: s => (s.streak || 0) >= 14,         category: "streak" },
-  { id: "machine",       icon: "ðŸ¤–", name: "Machine",            desc: "Streak 30 hari berturut-turut",  check: s => (s.streak || 0) >= 30,         category: "streak" },
-  { id: "no_days_off",   icon: "â™¾ï¸", name: "No Days Off",        desc: "Streak 100 hari berturut-turut", check: s => (s.streak || 0) >= 100,        category: "streak" },
+  { id: "on_fire",       icon: "🔥", name: "On Fire",            desc: "Streak 3 hari berturut-turut",   check: s => (s.streak || 0) >= 3,          category: "streak" },
+  { id: "iron_week",     icon: "📅", name: "Iron Week",          desc: "Streak 7 hari berturut-turut",   check: s => (s.streak || 0) >= 7,          category: "streak" },
+  { id: "unstoppable",   icon: "🚂", name: "Unstoppable",        desc: "Streak 14 hari berturut-turut",  check: s => (s.streak || 0) >= 14,         category: "streak" },
+  { id: "machine",       icon: "🤖", name: "Machine",            desc: "Streak 30 hari berturut-turut",  check: s => (s.streak || 0) >= 30,         category: "streak" },
+  { id: "no_days_off",   icon: "♾️", name: "No Days Off",        desc: "Streak 100 hari berturut-turut", check: s => (s.streak || 0) >= 100,        category: "streak" },
   // Week milestones
-  { id: "month_one",     icon: "ðŸ“†", name: "Month One",          desc: "Selesaikan 4 minggu",            check: s => (s.weekHistory || []).length >= 4,  category: "milestone" },
-  { id: "quarter_beast", icon: "ðŸ¦", name: "Quarter Beast",      desc: "Selesaikan 12 minggu (3 bulan)", check: s => (s.weekHistory || []).length >= 12, category: "milestone" },
-  { id: "half_year",     icon: "ðŸŒ—", name: "Half-Year Hero",     desc: "Selesaikan 26 minggu (6 bulan)", check: s => (s.weekHistory || []).length >= 26, category: "milestone" },
-  { id: "year_of_steel", icon: "ðŸ†", name: "Year of Steel",      desc: "Selesaikan 52 minggu (1 tahun)", check: s => (s.weekHistory || []).length >= 52, category: "milestone" },
+  { id: "month_one",     icon: "📆", name: "Month One",          desc: "Selesaikan 4 minggu",            check: s => (s.weekHistory || []).length >= 4,  category: "milestone" },
+  { id: "quarter_beast", icon: "🦁", name: "Quarter Beast",      desc: "Selesaikan 12 minggu (3 bulan)", check: s => (s.weekHistory || []).length >= 12, category: "milestone" },
+  { id: "half_year",     icon: "🌗", name: "Half-Year Hero",     desc: "Selesaikan 26 minggu (6 bulan)", check: s => (s.weekHistory || []).length >= 26, category: "milestone" },
+  { id: "year_of_steel", icon: "🏆", name: "Year of Steel",      desc: "Selesaikan 52 minggu (1 tahun)", check: s => (s.weekHistory || []).length >= 52, category: "milestone" },
   // Misc
-  { id: "know_thyself",  icon: "ðŸªž", name: "Know Thyself",       desc: "Isi berat dan tinggi badan",     check: s => s.weight > 0 && s.height > 0,      category: "misc" },
-  { id: "record_setter", icon: "ðŸ“", name: "Record Setter",      desc: "Catat PR pertamamu",             check: s => Object.keys(s.personalRecords || {}).length >= 1, category: "misc" },
-  { id: "pr_collector",  icon: "ðŸŽ¯", name: "PR Collector",       desc: "Catat 5 Personal Records",       check: s => Object.keys(s.personalRecords || {}).length >= 5, category: "misc" },
-  { id: "scale_master",  icon: "âš–ï¸", name: "Scale Master",       desc: "Log berat badan 7 kali",         check: s => (s.weightHistory || []).length >= 7, category: "misc" },
-  { id: "max_mode",      icon: "ðŸ‘‘", name: "Maximum Effort",     desc: "Pilih tier MAXIMUM",             check: s => s.selectedTier === "maximum",       category: "misc" },
+  { id: "know_thyself",  icon: "🪞", name: "Know Thyself",       desc: "Isi berat dan tinggi badan",     check: s => s.weight > 0 && s.height > 0,      category: "misc" },
+  { id: "record_setter", icon: "📝", name: "Record Setter",      desc: "Catat PR pertamamu",             check: s => Object.keys(s.personalRecords || {}).length >= 1, category: "misc" },
+  { id: "pr_collector",  icon: "🎯", name: "PR Collector",       desc: "Catat 5 Personal Records",       check: s => Object.keys(s.personalRecords || {}).length >= 5, category: "misc" },
+  { id: "scale_master",  icon: "⚖️", name: "Scale Master",       desc: "Log berat badan 7 kali",         check: s => (s.weightHistory || []).length >= 7, category: "misc" },
+  { id: "max_mode",      icon: "👑", name: "Maximum Effort",     desc: "Pilih tier MAXIMUM",             check: s => s.selectedTier === "maximum",       category: "misc" },
 ];
 
 
+
+// Upper/Lower 4x: Sen L1 · Sel U1 · Rab Kardio · Kam L2 · Jum U2 · Sab Kardio · Min Libur
+const STANDARD_SCHEDULE = ["lower1", "upper1", "fatburn", "lower2", "upper2", "fatburn", "rest"];
+// Restart week (mulai Rabu 2 Des 2026): Rab L1 · Kam U1 · Jum Kardio · Sab L2 · Min Libur
+const RESTART_WEEK_SCHEDULE = ["rest", "rest", "lower1", "upper1", "fatburn", "lower2", "rest"];
+const RESTART_WEEK_ID = "2026-W49";
+const SCHEDULE_VERSION = 2;
 
 const defaultState = {
   checkedItems: {},
@@ -221,7 +263,9 @@ const defaultState = {
   height: 0,
   personalRecords: {},
   weightHistory: [],
-  customSchedule: ["pull", "push", "legs", "upper", "fatburn", "rest", "rest"],
+  customSchedule: STANDARD_SCHEDULE,
+  pendingSchedule: null, // applied automatically at the next weekly reset
+  scheduleVersion: SCHEDULE_VERSION,
   customRoutines: {},
   avatarUrl: "",
   // Profile
@@ -233,7 +277,7 @@ const defaultState = {
   foodLog: {}, // { "2026-08-07": [{ id, name, raw, cal, protein, carbs, fat, time }] }
 };
 
-// â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ APP â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ──────────────── APP ────────────────
 export default function App() {
   const [state, setState] = useState(defaultState);
   const [isDbLoaded, setIsDbLoaded] = useState(false);
@@ -262,7 +306,7 @@ export default function App() {
   const [exerciseDb, setExerciseDb] = useState([]);
   const [editingRoutine, setEditingRoutine] = useState(null); // e.g. "pull"
   
-  // â”€â”€ Spotify state â”€â”€
+  // ── Spotify state ──
   const [spToken, setSpToken] = useState(localStorage.getItem('sp_token') || null);
   const [spRefreshToken, setSpRefreshToken] = useState(localStorage.getItem('sp_refresh') || null);
   const [spNowPlaying, setSpNowPlaying] = useState(null);
@@ -335,7 +379,7 @@ export default function App() {
       if (mounted) {
         if (saved) {
           let s = { ...defaultState, ...saved };
-          // â”€â”€ Auto week reset based on calendar â”€â”€
+          // ── Auto week reset based on calendar ──
           const thisWeek = getWeekId();
           if (s.currentWeekId && s.currentWeekId !== thisWeek) {
             // New week detected! Save old week to history
@@ -374,9 +418,27 @@ export default function App() {
             }
             s.checkedItems = {};
             s.currentWeekId = thisWeek;
+            // One-off schedule for a single week → switch to the queued one
+            if (s.pendingSchedule) {
+              s.customSchedule = s.pendingSchedule;
+              s.pendingSchedule = null;
+            }
             storage.set(STORAGE_KEY, s);
           } else if (!s.currentWeekId) {
             s.currentWeekId = thisWeek;
+            storage.set(STORAGE_KEY, s);
+          }
+          // ── Schedule migration: PPL → Upper/Lower (v2) ──
+          if ((saved.scheduleVersion || 1) < SCHEDULE_VERSION) {
+            if (thisWeek === RESTART_WEEK_ID) {
+              s.customSchedule = RESTART_WEEK_SCHEDULE;
+              s.pendingSchedule = STANDARD_SCHEDULE;
+            } else {
+              s.customSchedule = STANDARD_SCHEDULE;
+              s.pendingSchedule = null;
+            }
+            s.checkedItems = {}; // old checks belong to the old routines
+            s.scheduleVersion = SCHEDULE_VERSION;
             storage.set(STORAGE_KEY, s);
           }
           setState(s);
@@ -428,7 +490,7 @@ export default function App() {
     setTimeout(() => setToast(null), 2200);
   };
 
-  // â”€â”€ Workout logic â”€â”€
+  // ── Workout logic ──
   const getRoutineExercises = (routineId, tier, s = state) => {
     const custom = s.customRoutines?.[routineId];
     if (custom && custom.length > 0) {
@@ -466,7 +528,7 @@ export default function App() {
               next.streak = s.lastWorkoutDate === yStr ? (s.streak || 0) + 1 : 1;
             }
             next.lastWorkoutDate = d;
-            showToast(`+${earnedXP} XP â€” ${WORKOUT_LIBRARY[routineId].title} complete!`);
+            showToast(`+${earnedXP} XP — ${WORKOUT_LIBRARY[routineId].title} complete!`);
           }
         } else {
           const wasAllDone = exItems.every((_, i) => !!s.checkedItems[`${dayId}-${tier}-${i}`]);
@@ -512,7 +574,7 @@ export default function App() {
     showToast("Week reset!");
   };
 
-  // â”€â”€ Rank logic â”€â”€
+  // ── Rank logic ──
   const getRank = () => {
     let rank = RANKS[0];
     for (const r of RANKS) {
@@ -532,7 +594,7 @@ export default function App() {
     return Math.min(100, Math.round(((state.xp - cur.minXP) / (next.minXP - cur.minXP)) * 100));
   };
 
-  // â”€â”€ Daily trackers â”€â”€
+  // ── Daily trackers ──
   const d = today();
   const proteinToday = state.protein?.[d] || 0;
   const waterToday = state.water?.[d] || 0;
@@ -570,7 +632,7 @@ export default function App() {
     return (
       <div style={{ height: "100vh", display: "flex", justifyContent: "center", alignItems: "center", backgroundColor: "#16120f" }}>
         <div style={{ textAlign: "center" }}>
-          <div style={{ fontSize: 40, marginBottom: 16 }}>ðŸ”‹</div>
+          <div style={{ fontSize: 40, marginBottom: 16 }}>🔋</div>
           <div style={{ color: "#88b4a0", fontFamily: "'JetBrains Mono'", letterSpacing: 2, fontSize: 14 }}>
             LOADING DATABASE...
           </div>
@@ -597,7 +659,7 @@ export default function App() {
       {/* Toast */}
       {toast && <div style={styles.toast}>{toast}</div>}
 
-      {/* â•â•â•â•â•â•â• WORKOUT TAB â•â•â•â•â•â•â• */}
+      {/* ═══════ WORKOUT TAB ═══════ */}
       {tab === "workout" && (
         <div style={styles.page}>
           <div style={styles.header}>
@@ -618,7 +680,7 @@ export default function App() {
                 <span style={{ ...styles.rankBadgeText, color: rank.color }}>{rank.name}</span>
               </div>
               <button onClick={resetWeek} style={styles.resetBtn}>
-                â†º
+                ↺
               </button>
             </div>
           </div>
@@ -655,7 +717,7 @@ export default function App() {
                   key={day.id}
                   onClick={() => {
                     if (isFuture) {
-                      showToast("Belum waktunya! Sabar ya ðŸ’ª");
+                      showToast("Belum waktunya! Sabar ya 💪");
                     } else {
                       setActiveDay(i);
                     }
@@ -668,7 +730,7 @@ export default function App() {
                     cursor: isFuture ? "not-allowed" : "pointer"
                   }}
                 >
-                  {done && <span style={styles.doneCheck}>âœ“</span>}
+                  {done && <span style={styles.doneCheck}>✓</span>}
                   <span style={{ fontSize: 16 }}>{dayRoutine.emoji}</span>
                   <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
                     <span style={{ ...styles.dayPillLabel, color: act ? dayRoutine.color : "#555" }}>{day.shortDay}</span>
@@ -699,13 +761,13 @@ export default function App() {
                 onClick={() => setEditingRoutine(currentWorkout.id)} 
                 style={{ background: "transparent", border: `1px solid ${currentWorkout.color}55`, color: currentWorkout.color, padding: "4px 12px", borderRadius: 8, fontSize: 12, cursor: "pointer", fontFamily: "'JetBrains Mono'", letterSpacing: 1 }}
               >
-                âœï¸ CUSTOM
+                ✏️ CUSTOM
               </button>
               <button 
                 onClick={() => setIsEditingSchedule(true)} 
                 style={{ background: "transparent", border: `1px solid ${currentWorkout.color}55`, color: currentWorkout.color, padding: "4px 12px", borderRadius: 8, fontSize: 12, cursor: "pointer", fontFamily: "'JetBrains Mono'", letterSpacing: 1 }}
               >
-                ðŸ”„ GANTI
+                🔄 GANTI
               </button>
             </div>
           </div>
@@ -838,7 +900,7 @@ export default function App() {
                   background: `${currentWorkout.color}08`,
                 }}
               >
-                <div style={{ fontSize: 32 }}>ðŸŽ‰</div>
+                <div style={{ fontSize: 32 }}>🎉</div>
                 <div style={{ fontSize: 16, fontWeight: 700, color: currentWorkout.color }}>
                   {currentWorkout.day} Complete!
                 </div>
@@ -853,7 +915,7 @@ export default function App() {
               <button onClick={() => update(s => ({ ...s, showSpotify: !s.showSpotify }))}
                 style={{ width: '100%', padding: '12px 16px', background: 'none', border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                  <span style={{ fontSize: 20 }}>ðŸŽµ</span>
+                  <span style={{ fontSize: 20 }}>🎵</span>
                   <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start' }}>
                     <span style={{ fontSize: 13, fontWeight: 700, color: '#1DB954', fontFamily: "'JetBrains Mono'", letterSpacing: 1 }}>
                       {spToken ? (spNowPlaying ? 'NOW PLAYING' : 'SPOTIFY CONNECTED') : 'GYM MUSIC'}
@@ -870,7 +932,7 @@ export default function App() {
                 </div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                   {spToken && <span style={{ width: 6, height: 6, borderRadius: '50%', background: '#1DB954', boxShadow: '0 0 6px #1DB954' }} />}
-                  <span style={{ fontSize: 12, color: '#666', transform: state.showSpotify ? 'rotate(180deg)' : 'rotate(0deg)', transition: 'transform 0.3s' }}>â–¼</span>
+                  <span style={{ fontSize: 12, color: '#666', transform: state.showSpotify ? 'rotate(180deg)' : 'rotate(0deg)', transition: 'transform 0.3s' }}>▼</span>
                 </div>
               </button>
               {state.showSpotify && (
@@ -878,7 +940,7 @@ export default function App() {
                   {!spToken ? (
                     <>
                       <button onClick={spotifyLogin} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, width: '100%', padding: '14px', background: '#1DB954', borderRadius: 50, border: 'none', fontWeight: 700, fontSize: 14, color: '#000', fontFamily: "'JetBrains Mono'", cursor: 'pointer', letterSpacing: 0.5 }}>
-                        ðŸ”— CONNECT SPOTIFY
+                        🔗 CONNECT SPOTIFY
                       </button>
                       <div style={{ fontSize: 9, color: '#555', textAlign: 'center', marginTop: 8, fontFamily: "'JetBrains Mono'" }}>Login untuk kontrol musik langsung dari sini</div>
                     </>
@@ -897,15 +959,15 @@ export default function App() {
                         </div>
                       ) : (
                         <div style={{ textAlign: 'center', padding: '12px 0', color: '#555', fontSize: 11 }}>
-                          Tidak ada lagu diputar â€” buka Spotify dan play sesuatu!
+                          Tidak ada lagu diputar — buka Spotify dan play sesuatu!
                         </div>
                       )}
                       <div style={{ display: 'flex', justifyContent: 'center', gap: 16, marginBottom: 8 }}>
-                        <button onClick={() => spControl('prev')} style={{ background: 'none', border: 'none', fontSize: 20, cursor: 'pointer', color: '#aaa', padding: 8 }}>â ®</button>
+                        <button onClick={() => spControl('prev')} style={{ background: 'none', border: 'none', fontSize: 20, cursor: 'pointer', color: '#aaa', padding: 8 }}>⏮</button>
                         <button onClick={() => spControl(spNowPlaying?.isPlaying ? 'pause' : 'play')} style={{ background: '#1DB954', border: 'none', width: 44, height: 44, borderRadius: '50%', fontSize: 18, cursor: 'pointer', color: '#000', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                          {spNowPlaying?.isPlaying ? 'â ¸' : 'â–¶'}
+                          {spNowPlaying?.isPlaying ? '⏸' : '▶'}
                         </button>
-                        <button onClick={() => spControl('next')} style={{ background: 'none', border: 'none', fontSize: 20, cursor: 'pointer', color: '#aaa', padding: 8 }}>â ­</button>
+                        <button onClick={() => spControl('next')} style={{ background: 'none', border: 'none', fontSize: 20, cursor: 'pointer', color: '#aaa', padding: 8 }}>⏭</button>
                       </div>
                       <button onClick={spotifyLogout} style={{ width: '100%', padding: '6px', background: 'none', border: '1px solid #333', borderRadius: 8, color: '#555', fontSize: 9, fontFamily: "'JetBrains Mono'", cursor: 'pointer' }}>
                         DISCONNECT
@@ -954,7 +1016,7 @@ export default function App() {
         );
       })()}
 
-      {/* â•â•â•â•â•â•â• RANK TAB â•â•â•â•â•â•â• */}
+      {/* ═══════ RANK TAB ═══════ */}
       {tab === "rank" && (
         <div style={styles.page}>
           <div style={{ ...styles.header, paddingBottom: 12 }}>
@@ -1009,16 +1071,16 @@ export default function App() {
 
             {/* Stats grid */}
             <div style={styles.statsGrid}>
-              <StatBox icon="ðŸ‹ï¸" label="Workouts" value={state.totalWorkouts || 0} />
-              <StatBox icon="ðŸ”¥" label="Streak" value={`${state.streak || 0}d`} />
-              <StatBox icon="âš¡" label="Total XP" value={state.xp || 0} />
-              <StatBox icon="ðŸ“…" label="Weeks" value={(state.weekHistory || []).length} />
+              <StatBox icon="🏋️" label="Workouts" value={state.totalWorkouts || 0} />
+              <StatBox icon="🔥" label="Streak" value={`${state.streak || 0}d`} />
+              <StatBox icon="⚡" label="Total XP" value={state.xp || 0} />
+              <StatBox icon="📅" label="Weeks" value={(state.weekHistory || []).length} />
             </div>
 
-            {/* â•â•â•â•â•â•â• ACHIEVEMENTS â•â•â•â•â•â•â• */}
+            {/* ═══════ ACHIEVEMENTS ═══════ */}
             <div style={styles.trackerCard}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
-                <div style={{ ...styles.trackerTitle, letterSpacing: 2, marginBottom: 0 }}>ðŸ… ACHIEVEMENTS</div>
+                <div style={{ ...styles.trackerTitle, letterSpacing: 2, marginBottom: 0 }}>🏅 ACHIEVEMENTS</div>
                 <span style={{ fontSize: 11, color: '#888', fontFamily: "'JetBrains Mono'" }}>
                   {ACHIEVEMENTS.filter(a => a.check(state)).length}/{ACHIEVEMENTS.length}
                 </span>
@@ -1069,7 +1131,7 @@ export default function App() {
                           <div style={{ fontSize: 12, fontWeight: 600, color: '#eee' }}>{a.name}</div>
                           <div style={{ fontSize: 9, color: '#888', fontFamily: "'JetBrains Mono'" }}>{a.desc}</div>
                         </div>
-                        <span style={{ fontSize: 10, color: '#88b4a0' }}>âœ“</span>
+                        <span style={{ fontSize: 10, color: '#88b4a0' }}>✓</span>
                       </div>
                     ))}
                   </div>
@@ -1088,7 +1150,7 @@ export default function App() {
                           <div style={{ fontSize: 12, fontWeight: 600, color: '#888' }}>{a.name}</div>
                           <div style={{ fontSize: 9, color: '#555', fontFamily: "'JetBrains Mono'" }}>{a.desc}</div>
                         </div>
-                        <span style={{ fontSize: 10, color: '#555' }}>ðŸ”’</span>
+                        <span style={{ fontSize: 10, color: '#555' }}>🔒</span>
                       </div>
                     ))}
                   </div>
@@ -1098,7 +1160,7 @@ export default function App() {
 
             {/* Rank ladder */}
             <div style={styles.trackerCard}>
-              <div style={{ ...styles.trackerTitle, marginBottom: 14, letterSpacing: 2 }}>ðŸ† RANK LADDER</div>
+              <div style={{ ...styles.trackerTitle, marginBottom: 14, letterSpacing: 2 }}>🏆 RANK LADDER</div>
               {RANKS.map((r, i) => {
                 const unlocked = (state.xp || 0) >= r.minXP;
                 const isCurrent = r.name === rank.name;
@@ -1143,7 +1205,7 @@ export default function App() {
                         NOW
                       </span>
                     )}
-                    {unlocked && !isCurrent && <span style={{ fontSize: 10, color: "#88b4a0" }}>âœ“</span>}
+                    {unlocked && !isCurrent && <span style={{ fontSize: 10, color: "#88b4a0" }}>✓</span>}
                   </div>
                 );
               })}
@@ -1152,7 +1214,7 @@ export default function App() {
             {/* History */}
             {(state.weekHistory || []).length > 0 && (
               <div style={styles.trackerCard}>
-                <div style={{ ...styles.trackerTitle, marginBottom: 14, letterSpacing: 2 }}>ðŸ“Š HISTORY</div>
+                <div style={{ ...styles.trackerTitle, marginBottom: 14, letterSpacing: 2 }}>📊 HISTORY</div>
                 {state.weekHistory.map((h, i) => (
                   <div
                     key={i}
@@ -1185,7 +1247,7 @@ export default function App() {
         </div>
       )}
 
-      {/* â•â•â•â•â•â•â• STATS TAB â•â•â•â•â•â•â• */}
+      {/* ═══════ STATS TAB ═══════ */}
       {tab === "stats" && (
         <div style={styles.page}>
           <div style={{ ...styles.header, paddingBottom: 12 }}>
@@ -1214,7 +1276,7 @@ export default function App() {
 
             {/* Vitals Card */}
             <div style={styles.trackerCard}>
-              <div style={{ ...styles.trackerTitle, marginBottom: 14, letterSpacing: 2 }}>âš–ï¸ BASIC VITALS</div>
+              <div style={{ ...styles.trackerTitle, marginBottom: 14, letterSpacing: 2 }}>⚖️ BASIC VITALS</div>
               
               <div style={{ display: 'flex', gap: 12, marginBottom: 16 }}>
                 <div style={{ flex: 1 }}>
@@ -1249,7 +1311,7 @@ export default function App() {
 
             {/* Personal Records Card */}
             <div style={styles.trackerCard}>
-              <div style={{ ...styles.trackerTitle, marginBottom: 14, letterSpacing: 2 }}>ðŸ† PERSONAL RECORDS</div>
+              <div style={{ ...styles.trackerTitle, marginBottom: 14, letterSpacing: 2 }}>🏆 PERSONAL RECORDS</div>
               
               <div style={{ display: 'flex', gap: 8, marginBottom: 16, flexWrap: 'wrap' }}>
                 <select 
@@ -1306,9 +1368,9 @@ export default function App() {
               </div>
             </div>
 
-            {/* â•â•â•â•â•â•â• PROGRESS OVERVIEW â•â•â•â•â•â•â• */}
+            {/* ═══════ PROGRESS OVERVIEW ═══════ */}
             <div style={styles.trackerCard}>
-              <div style={{ ...styles.trackerTitle, marginBottom: 14, letterSpacing: 2 }}>ðŸ“Š PROGRESS OVERVIEW</div>
+              <div style={{ ...styles.trackerTitle, marginBottom: 14, letterSpacing: 2 }}>📊 PROGRESS OVERVIEW</div>
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 8, marginBottom: 8 }}>
                 <div style={{ background: '#251f1a', borderRadius: 12, padding: '14px 8px', textAlign: 'center', border: '1px solid #2a2320' }}>
                   <div style={{ fontSize: 22, fontWeight: 800, color: '#c9a96e', fontFamily: "'Outfit'" }}>{state.totalWorkouts || 0}</div>
@@ -1342,10 +1404,10 @@ export default function App() {
               </div>
             </div>
 
-            {/* â•â•â•â•â•â•â• WEEK HISTORY CHART â•â•â•â•â•â•â• */}
+            {/* ═══════ WEEK HISTORY CHART ═══════ */}
             {(state.weekHistory || []).length > 0 && (
               <div style={styles.trackerCard}>
-                <div style={{ ...styles.trackerTitle, marginBottom: 14, letterSpacing: 2 }}>ðŸ“… WEEKLY HISTORY</div>
+                <div style={{ ...styles.trackerTitle, marginBottom: 14, letterSpacing: 2 }}>📅 WEEKLY HISTORY</div>
                 <div style={{ display: 'flex', alignItems: 'flex-end', gap: 4, height: 120, marginBottom: 12 }}>
                   {(state.weekHistory || []).slice(0, 12).reverse().map((h, i) => {
                     const pct = Math.round((h.completedDays / h.totalDays) * 100);
@@ -1375,7 +1437,7 @@ export default function App() {
                     {(state.weekHistory || []).map((h, i) => (
                       <div key={i} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '8px 12px', background: '#251f1a', borderRadius: 8, border: '1px solid #2a2320' }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                          <span style={{ fontSize: 14 }}>{h.completedDays === h.totalDays ? 'âœ…' : h.completedDays >= 5 ? 'ðŸŸ¡' : 'ðŸ”´'}</span>
+                          <span style={{ fontSize: 14 }}>{h.completedDays === h.totalDays ? '✅' : h.completedDays >= 5 ? '🟡' : '🔴'}</span>
                           <span style={{ fontSize: 11, color: '#aaa' }}>{h.date}</span>
                         </div>
                         <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
@@ -1391,9 +1453,9 @@ export default function App() {
               </div>
             )}
 
-            {/* â•â•â•â•â•â•â• WEIGHT HISTORY â•â•â•â•â•â•â• */}
+            {/* ═══════ WEIGHT HISTORY ═══════ */}
             <div style={styles.trackerCard}>
-              <div style={{ ...styles.trackerTitle, marginBottom: 14, letterSpacing: 2 }}>âš–ï¸ WEIGHT LOG</div>
+              <div style={{ ...styles.trackerTitle, marginBottom: 14, letterSpacing: 2 }}>⚖️ WEIGHT LOG</div>
               <div style={{ display: 'flex', gap: 8, marginBottom: 12 }}>
                 <input 
                   type="number" 
@@ -1468,7 +1530,7 @@ export default function App() {
           </div>
         </div>
       )}
-      {/* â•â•â•â•â•â•â• EDIT SCHEDULE MODAL â•â•â•â•â•â•â• */}
+      {/* ═══════ EDIT SCHEDULE MODAL ═══════ */}
       {isEditingSchedule && (
         <div style={{ position: "fixed", inset: 0, backgroundColor: "rgba(0,0,0,0.8)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 100, padding: 20 }}>
           <div style={{ backgroundColor: "#1f1a16", padding: 24, borderRadius: 16, width: "100%", maxWidth: 360, border: "1px solid #333", maxHeight: "80vh", overflowY: "auto" }}>
@@ -1511,7 +1573,7 @@ export default function App() {
         </div>
       )}
 
-      {/* â•â•â•â•â•â•â• ROUTINE EDITOR MODAL â•â•â•â•â•â•â• */}
+      {/* ═══════ ROUTINE EDITOR MODAL ═══════ */}
       {editingRoutine && (
         <RoutineEditorModal 
           routineId={editingRoutine}
@@ -1522,7 +1584,7 @@ export default function App() {
         />
       )}
 
-      {/* â•â•â•â•â•â•â• PROFILE TAB â•â•â•â•â•â•â• */}
+      {/* ═══════ PROFILE TAB ═══════ */}
       {tab === "profile" && (
         <div style={styles.page}>
           <div style={{ ...styles.header, paddingBottom: 12 }}>
@@ -1539,13 +1601,13 @@ export default function App() {
                 PROFILE
               </h1>
             </div>
-            <div style={{ fontSize: 32 }}>ðŸ‘¤</div>
+            <div style={{ fontSize: 32 }}>👤</div>
           </div>
 
           <div style={{ padding: "0 20px 120px" }}>
             {/* Identity Card */}
             <div style={{ ...styles.trackerCard, position: 'relative', overflow: 'hidden' }}>
-              <div style={{ ...styles.trackerTitle, marginBottom: 16, letterSpacing: 2 }}>âœï¸ INFO DIRI</div>
+              <div style={{ ...styles.trackerTitle, marginBottom: 16, letterSpacing: 2 }}>✏️ INFO DIRI</div>
               
               <div style={{ display: 'flex', gap: 12, marginBottom: 12 }}>
                 <div style={{ flex: 2 }}>
@@ -1602,21 +1664,21 @@ export default function App() {
                   </div>
                 </div>
                 <div style={{ background: '#2a2320', borderRadius: 12, padding: '12px 14px', display: 'flex', alignItems: 'center', gap: 10 }}>
-                  <span style={{ fontSize: 22 }}>ðŸ‹ï¸</span>
+                  <span style={{ fontSize: 22 }}>🏋️</span>
                   <div>
                     <div style={{ fontSize: 13, fontWeight: 700, color: '#c9a96e' }}>{state.totalWorkouts || 0} sesi</div>
                     <div style={{ fontSize: 9, color: '#555', fontFamily: "'JetBrains Mono'" }}>TOTAL WORKOUT</div>
                   </div>
                 </div>
                 <div style={{ background: '#2a2320', borderRadius: 12, padding: '12px 14px', display: 'flex', alignItems: 'center', gap: 10 }}>
-                  <span style={{ fontSize: 22 }}>ðŸ”¥</span>
+                  <span style={{ fontSize: 22 }}>🔥</span>
                   <div>
                     <div style={{ fontSize: 13, fontWeight: 700, color: '#f59e0b' }}>{state.streak || 0} hari</div>
                     <div style={{ fontSize: 9, color: '#555', fontFamily: "'JetBrains Mono'" }}>STREAK</div>
                   </div>
                 </div>
                 <div style={{ background: '#2a2320', borderRadius: 12, padding: '12px 14px', display: 'flex', alignItems: 'center', gap: 10 }}>
-                  <span style={{ fontSize: 22 }}>âš¡</span>
+                  <span style={{ fontSize: 22 }}>⚡</span>
                   <div>
                     <div style={{ fontSize: 13, fontWeight: 700, color: '#a855f7' }}>{state.xp || 0} XP</div>
                     <div style={{ fontSize: 9, color: '#555', fontFamily: "'JetBrains Mono'" }}>TOTAL XP</div>
@@ -1624,7 +1686,7 @@ export default function App() {
                 </div>
                 {state.weight > 0 && (
                   <div style={{ background: '#2a2320', borderRadius: 12, padding: '12px 14px', display: 'flex', alignItems: 'center', gap: 10 }}>
-                    <span style={{ fontSize: 22 }}>âš–ï¸</span>
+                    <span style={{ fontSize: 22 }}>⚖️</span>
                     <div>
                       <div style={{ fontSize: 13, fontWeight: 700, color: '#88b4a0' }}>{state.weight} kg</div>
                       <div style={{ fontSize: 9, color: '#555', fontFamily: "'JetBrains Mono'" }}>BERAT BADAN</div>
@@ -1633,7 +1695,7 @@ export default function App() {
                 )}
                 {state.weight > 0 && state.height > 0 && (
                   <div style={{ background: '#2a2320', borderRadius: 12, padding: '12px 14px', display: 'flex', alignItems: 'center', gap: 10 }}>
-                    <span style={{ fontSize: 22 }}>ðŸ“</span>
+                    <span style={{ fontSize: 22 }}>📏</span>
                     <div>
                       <div style={{ fontSize: 13, fontWeight: 700, color: '#c9a96e' }}>{Math.round(state.weight / Math.pow(state.height / 100, 2))}</div>
                       <div style={{ fontSize: 9, color: '#555', fontFamily: "'JetBrains Mono'" }}>BMI</div>
@@ -1650,7 +1712,7 @@ export default function App() {
               const pct = Math.round((unlocked / total) * 100);
               return (
                 <div style={styles.trackerCard}>
-                  <div style={{ ...styles.trackerTitle, marginBottom: 12, letterSpacing: 2 }}>ðŸ… ACHIEVEMENTS</div>
+                  <div style={{ ...styles.trackerTitle, marginBottom: 12, letterSpacing: 2 }}>🏅 ACHIEVEMENTS</div>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
                     <span style={{ fontSize: 13, color: '#ddd' }}>{unlocked} / {total} unlocked</span>
                     <span style={{ fontSize: 13, fontWeight: 700, color: pct >= 70 ? '#88b4a0' : '#fbbf24', fontFamily: "'JetBrains Mono'" }}>{pct}%</span>
@@ -1690,13 +1752,13 @@ export default function App() {
         </div>
       )}
 
-      {/* â•â•â•â•â•â•â• BOTTOM NAV â•â•â•â•â•â•â• */}
+      {/* ═══════ BOTTOM NAV ═══════ */}
       <div style={styles.bottomNav}>
-        <NavBtn icon="ðŸ‹ï¸" label="Workout" active={tab === "workout"} onClick={() => setTab("workout")} color="#c9a96e" />
-        <NavBtn icon="ðŸ¥—" label="Fuel" active={tab === "nutrition"} onClick={() => setTab("nutrition")} color="#88b4a0" />
-        <NavBtn icon="ðŸ†" label="Rank" active={tab === "rank"} onClick={() => setTab("rank")} color={rank.color} />
-        <NavBtn icon="ðŸ“" label="Stats" active={tab === "stats"} onClick={() => setTab("stats")} color="#c9a96e" />
-        <NavBtn icon="ðŸ‘¤" label="Profile" active={tab === "profile"} onClick={() => setTab("profile")} color="#c9a96e" />
+        <NavBtn icon="🏋️" label="Workout" active={tab === "workout"} onClick={() => setTab("workout")} color="#c9a96e" />
+        <NavBtn icon="🥗" label="Fuel" active={tab === "nutrition"} onClick={() => setTab("nutrition")} color="#88b4a0" />
+        <NavBtn icon="🏆" label="Rank" active={tab === "rank"} onClick={() => setTab("rank")} color={rank.color} />
+        <NavBtn icon="📏" label="Stats" active={tab === "stats"} onClick={() => setTab("stats")} color="#c9a96e" />
+        <NavBtn icon="👤" label="Profile" active={tab === "profile"} onClick={() => setTab("profile")} color="#c9a96e" />
       </div>
     </div>
   );
@@ -1972,7 +2034,7 @@ function FuelTab({
 }
 
 
-// â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ SUB-COMPONENTS â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ──────────────── SUB-COMPONENTS ────────────────
 function NavBtn({ icon, label, active, onClick, color }) {
   return (
     <button
@@ -2071,7 +2133,7 @@ function GoalEditor({ current, unit, step = 1, onSave }) {
     >
       <span style={{ fontSize: 10, color: "#666", fontFamily: "'JetBrains Mono'" }}>GOAL:</span>
       <button onClick={() => setVal((v) => Math.max(step, v - step))} style={{ ...styles.circleBtn, width: 28, height: 28, fontSize: 14 }}>
-        âˆ’
+        −
       </button>
       <span style={{ fontSize: 16, fontWeight: 700, color: "#ddd", minWidth: 40, textAlign: "center" }}>{val}</span>
       <button onClick={() => setVal((v) => v + step)} style={{ ...styles.circleBtn, width: 28, height: 28, fontSize: 14 }}>
@@ -2115,7 +2177,7 @@ function SummaryRow({ label, value, pct, color }) {
   );
 }
 
-// â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ AVATAR COMPONENT â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ──────────────── AVATAR COMPONENT ────────────────
 function AvatarImage({ rankColor, weight, height }) {
   let bmi = 22; // default
   if (weight && height) {
@@ -2348,9 +2410,9 @@ function RoutineEditorModal({ routineId, onClose, update, state, exerciseDb }) {
                       {thumb && <img src={thumb} style={{ width: 40, height: 40, borderRadius: 8, objectFit: "cover" }} />}
                       <div style={{ flex: 1, color: "#ddd", fontSize: 14, fontWeight: 500 }}>{name}</div>
                       <div style={{ display: "flex", gap: 4 }}>
-                        <button onClick={() => moveItem(idx, -1)} disabled={idx === 0} style={{ background: "#222", border: "none", color: idx === 0 ? "#444" : "#fff", padding: "6px 10px", borderRadius: 6 }}>â†‘</button>
-                        <button onClick={() => moveItem(idx, 1)} disabled={idx === customList.length - 1} style={{ background: "#222", border: "none", color: idx === customList.length - 1 ? "#444" : "#fff", padding: "6px 10px", borderRadius: 6 }}>â†“</button>
-                        <button onClick={() => removeItem(exId)} style={{ background: "#4a1c1c", border: "none", color: "#ff6b6b", padding: "6px 10px", borderRadius: 6 }}>âœ•</button>
+                        <button onClick={() => moveItem(idx, -1)} disabled={idx === 0} style={{ background: "#222", border: "none", color: idx === 0 ? "#444" : "#fff", padding: "6px 10px", borderRadius: 6 }}>↑</button>
+                        <button onClick={() => moveItem(idx, 1)} disabled={idx === customList.length - 1} style={{ background: "#222", border: "none", color: idx === customList.length - 1 ? "#444" : "#fff", padding: "6px 10px", borderRadius: 6 }}>↓</button>
+                        <button onClick={() => removeItem(exId)} style={{ background: "#4a1c1c", border: "none", color: "#ff6b6b", padding: "6px 10px", borderRadius: 6 }}>✕</button>
                       </div>
                     </div>
                   );
@@ -2408,7 +2470,7 @@ function RoutineEditorModal({ routineId, onClose, update, state, exerciseDb }) {
   );
 }
 
-// â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ STYLES (Hospitality Warm) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ──────────────── STYLES (Hospitality Warm) ────────────────
 const styles = {
   shell: {
     background: "#16120f",
