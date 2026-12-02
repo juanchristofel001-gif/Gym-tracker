@@ -32,6 +32,41 @@ const WEEK_DAYS = [
 ];
 
 const WORKOUT_LIBRARY = {
+  // ── Upper/Lower machine program (Des 2026) ──
+  // MIN = minggu balik/sibuk (2 set, ±60% beban) · OPT = program normal · MAX = + aksesori & kardio 30m
+  // Aturan: buang napas saat dorong/tarik, sisakan 1–2 rep, tanpa beban maksimal
+  lower1: {
+    id: "lower1", title: "LOWER 1", subtitle: "Kaki (Quad & Glute) + Kardio", emoji: "🦵", color: "#88b4a0",
+    exercises: {
+      minimum: { label: "Minimum", totalSets: "6 Set + 15m", items: ["Leg Press (2x10)", "Seated Leg Curl (2x10)", "Hip Thrust Machine (2x10)", "Incline Walk 15 Menit"] },
+      optimal: { label: "Optimal", totalSets: "16 Set + 20m", items: ["Leg Press (4x8)", "Hack Squat (3x10)", "Seated Leg Curl (3x10)", "Hip Thrust Machine (3x10)", "Calf Raise (3x15)", "Incline Walk 20 Menit"] },
+      maximum: { label: "Maximum", totalSets: "19 Set + 30m", items: ["Leg Press (4x8)", "Hack Squat (3x10)", "Seated Leg Curl (3x10)", "Hip Thrust Machine (3x10)", "Calf Raise (3x15)", "Seated Hip Abductor (3x15)", "Incline Walk 30 Menit"] },
+    },
+  },
+  upper1: {
+    id: "upper1", title: "UPPER 1", subtitle: "Dada, Punggung, Bahu + Kardio", emoji: "💪", color: "#E63946",
+    exercises: {
+      minimum: { label: "Minimum", totalSets: "6 Set + 15m", items: ["Machine Chest Press (2x10)", "Chest-Supported Row (2x10)", "Lat Pulldown (2x10)", "Incline Walk 15 Menit"] },
+      optimal: { label: "Optimal", totalSets: "17 Set + 20m", items: ["Machine Chest Press (4x8)", "Chest-Supported Row (4x10)", "Machine Shoulder Press (3x10)", "Lat Pulldown (3x10)", "Cable Lateral Raise (3x15)", "Incline Walk 20 Menit"] },
+      maximum: { label: "Maximum", totalSets: "20 Set + 30m", items: ["Machine Chest Press (4x8)", "Chest-Supported Row (4x10)", "Machine Shoulder Press (3x10)", "Lat Pulldown (3x10)", "Cable Lateral Raise (3x15)", "Face Pull (3x15)", "Incline Walk 30 Menit"] },
+    },
+  },
+  lower2: {
+    id: "lower2", title: "LOWER 2", subtitle: "Kaki (Hamstring & Core) + Kardio", emoji: "🦿", color: "#5fa8d3",
+    exercises: {
+      minimum: { label: "Minimum", totalSets: "6 Set + 15m", items: ["Hack Squat (2x10)", "Lying Leg Curl (2x12)", "Leg Extension (2x12)", "Incline Walk 15 Menit"] },
+      optimal: { label: "Optimal", totalSets: "16 Set + 20m", items: ["Hack Squat (4x8)", "Lying Leg Curl (3x12)", "Leg Extension (3x12)", "Back Extension 45° (3x12)", "Cable Crunch (3x12)", "Incline Walk 20 Menit"] },
+      maximum: { label: "Maximum", totalSets: "19 Set + 30m", items: ["Hack Squat (4x8)", "Lying Leg Curl (3x12)", "Leg Extension (3x12)", "Back Extension 45° (3x12)", "Cable Crunch (3x12)", "Seated Calf Raise (3x15)", "Incline Walk 30 Menit"] },
+    },
+  },
+  upper2: {
+    id: "upper2", title: "UPPER 2", subtitle: "Dada Atas, Lat, Lengan + Kardio", emoji: "🎯", color: "#9B5DE5",
+    exercises: {
+      minimum: { label: "Minimum", totalSets: "6 Set + 15m", items: ["Incline Machine Press (2x10)", "Close-Grip Lat Pulldown (2x10)", "Seated Cable Row (2x12)", "Incline Walk 15 Menit"] },
+      optimal: { label: "Optimal", totalSets: "18 Set + 20m", items: ["Incline Machine Press (4x8)", "Close-Grip Lat Pulldown (4x10)", "Seated Cable Row (3x12)", "Pec Deck Fly (3x12)", "Cable Curl (2x12)", "Triceps Pushdown (2x12)", "Incline Walk 20 Menit"] },
+      maximum: { label: "Maximum", totalSets: "21 Set + 30m", items: ["Incline Machine Press (4x8)", "Close-Grip Lat Pulldown (4x10)", "Seated Cable Row (3x12)", "Pec Deck Fly (3x12)", "Cable Curl (2x12)", "Triceps Pushdown (2x12)", "Cable Lateral Raise (3x15)", "Incline Walk 30 Menit"] },
+    },
+  },
   pull: {
     id: "pull", title: "PULL", subtitle: "Punggung & Bisep", emoji: "ðŸ”™", color: "#c9a96e",
     exercises: {
@@ -200,6 +235,13 @@ const ACHIEVEMENTS = [
 
 
 
+// Upper/Lower 4x: Sen L1 · Sel U1 · Rab Kardio · Kam L2 · Jum U2 · Sab Kardio · Min Libur
+const STANDARD_SCHEDULE = ["lower1", "upper1", "fatburn", "lower2", "upper2", "fatburn", "rest"];
+// Restart week (mulai Rabu 2 Des 2026): Rab L1 · Kam U1 · Jum Kardio · Sab L2 · Min Libur
+const RESTART_WEEK_SCHEDULE = ["rest", "rest", "lower1", "upper1", "fatburn", "lower2", "rest"];
+const RESTART_WEEK_ID = "2026-W49";
+const SCHEDULE_VERSION = 2;
+
 const defaultState = {
   checkedItems: {},
   selectedTier: "optimal",
@@ -221,7 +263,9 @@ const defaultState = {
   height: 0,
   personalRecords: {},
   weightHistory: [],
-  customSchedule: ["pull", "push", "legs", "upper", "fatburn", "rest", "rest"],
+  customSchedule: STANDARD_SCHEDULE,
+  pendingSchedule: null, // applied automatically at the next weekly reset
+  scheduleVersion: SCHEDULE_VERSION,
   customRoutines: {},
   avatarUrl: "",
   // Profile
@@ -374,9 +418,27 @@ export default function App() {
             }
             s.checkedItems = {};
             s.currentWeekId = thisWeek;
+            // One-off schedule for a single week → switch to the queued one
+            if (s.pendingSchedule) {
+              s.customSchedule = s.pendingSchedule;
+              s.pendingSchedule = null;
+            }
             storage.set(STORAGE_KEY, s);
           } else if (!s.currentWeekId) {
             s.currentWeekId = thisWeek;
+            storage.set(STORAGE_KEY, s);
+          }
+          // ── Schedule migration: PPL → Upper/Lower (v2) ──
+          if ((saved.scheduleVersion || 1) < SCHEDULE_VERSION) {
+            if (thisWeek === RESTART_WEEK_ID) {
+              s.customSchedule = RESTART_WEEK_SCHEDULE;
+              s.pendingSchedule = STANDARD_SCHEDULE;
+            } else {
+              s.customSchedule = STANDARD_SCHEDULE;
+              s.pendingSchedule = null;
+            }
+            s.checkedItems = {}; // old checks belong to the old routines
+            s.scheduleVersion = SCHEDULE_VERSION;
             storage.set(STORAGE_KEY, s);
           }
           setState(s);
